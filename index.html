@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบแจ้งซ่อมออนไลน์ (Cyber Repair Ticket)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- พื้นหลังแบบเคลื่อนไหว 4 เลเยอร์ -->
+  <div class="bg-animation">
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="nebula nebula-3"></div>
+
+    <div class="hud-rings">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <div class="ring ring-3"></div>
+    </div>
+
+    <div class="perspective-wrap">
+      <div class="perspective-grid"></div>
+    </div>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="mouse-glow" id="mouse-glow"></div>
+  </div>
+
+  <div class="container">
+    <header class="header">
+      <div class="header-badge">
+        <span class="pulse-dot"></span>
+        <i data-lucide="database" class="icon-sm"></i>
+        <span>MYSQL DATABASE • ONLINE</span>
+      </div>
+      <div class="header-title-wrap">
+        <div class="logo-box">
+          <i data-lucide="wrench" class="icon-logo"></i>
+        </div>
+        <div>
+          <h1>ระบบแจ้งซ่อมออนไลน์</h1>
+          <p>ศูนย์ควบคุมการแจ้งซ่อม & ติดตามสถานะแบบเรียลไทม์</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- สรุปสถานะ -->
+    <section class="stats-grid">
+      <div class="stat-card total">
+        <div class="stat-icon"><i data-lucide="layers"></i></div>
+        <div class="stat-info">
+          <span class="stat-label">งานทั้งหมด</span>
+          <span class="stat-value" id="stat-total">0</span>
+        </div>
+      </div>
+
+      <div class="stat-card pending">
+        <div class="stat-icon"><i data-lucide="clock"></i></div>
+        <div class="stat-info">
+          <span class="stat-label">รอดำเนินการ</span>
+          <span class="stat-value" id="stat-pending">0</span>
+        </div>
+      </div>
+
+      <div class="stat-card progress">
+        <div class="stat-icon"><i data-lucide="settings" class="spin-slow"></i></div>
+        <div class="stat-info">
+          <span class="stat-label">กำลังซ่อม</span>
+          <span class="stat-value" id="stat-progress">0</span>
+        </div>
+      </div>
+
+      <div class="stat-card done">
+        <div class="stat-icon"><i data-lucide="check-circle-2"></i></div>
+        <div class="stat-info">
+          <span class="stat-label">เสร็จสิ้น</span>
+          <span class="stat-value" id="stat-done">0</span>
+        </div>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <!-- ฟอร์มแจ้งซ่อม -->
+      <section class="card glass form-section">
+        <div class="card-header">
+          <div class="card-icon blue"><i data-lucide="file-plus-2"></i></div>
+          <h2>เปิด Ticket แจ้งซ่อม</h2>
+        </div>
+
+        <form id="ticket-form">
+          <div class="form-group">
+            <label for="requester"><i data-lucide="user" class="label-icon"></i> ชื่อผู้แจ้ง *</label>
+            <input type="text" id="requester" placeholder="เช่น สมชาย ใจดี" required>
+          </div>
+
+          <div class="form-group">
+            <label for="department"><i data-lucide="building-2" class="label-icon"></i> แผนก / ห้อง *</label>
+            <input type="text" id="department" placeholder="เช่น บัญชี / ห้อง 302" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="category"><i data-lucide="tag" class="label-icon"></i> หมวดหมู่</label>
+              <select id="category">
+                <option value="ไอที/คอมพิวเตอร์">ไอที/คอมพิวเตอร์</option>
+                <option value="ไฟฟ้า/แสงสว่าง">ไฟฟ้า/แสงสว่าง</option>
+                <option value="แอร์/ประปา">แอร์/ประปา</option>
+                <option value="เฟอร์นิเจอร์/อาคาร">เฟอร์นิเจอร์/อาคาร</option>
+                <option value="อื่นๆ">อื่นๆ</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="priority"><i data-lucide="alert-triangle" class="label-icon"></i> ความเร่งด่วน</label>
+              <select id="priority">
+                <option value="ต่ำ">ต่ำ</option>
+                <option value="ปานกลาง" selected>ปานกลาง</option>
+                <option value="ด่วนมาก">ด่วนมาก</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="title"><i data-lucide="wrench" class="label-icon"></i> หัวข้อปัญหา / อุปกรณ์ที่เสีย *</label>
+            <input type="text" id="title" placeholder="เช่น เครื่องปริ้นเตอร์ไม่ทำงาน" required>
+          </div>
+
+          <div class="form-group">
+            <label for="description"><i data-lucide="align-left" class="label-icon"></i> รายละเอียดเพิ่มเติม</label>
+            <textarea id="description" rows="3" placeholder="ระบุอาการเบื้องต้น..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit" id="submit-btn">
+            <i data-lucide="send" class="icon-sm"></i>
+            <span>ส่งแจ้งซ่อม & แจ้งเตือน LINE</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- รายการ Ticket -->
+      <section class="card glass list-section">
+        <div class="list-header">
+          <div class="card-header" style="margin-bottom: 0;">
+            <div class="card-icon purple"><i data-lucide="clipboard-list"></i></div>
+            <h2>รายการแจ้งซ่อม</h2>
+          </div>
+
+          <div class="filters">
+            <div class="search-box">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="text" id="search-input" placeholder="ค้นหา Ticket / ชื่อ...">
+            </div>
+            <select id="filter-status">
+              <option value="ทั้งหมด">สถานะ: ทั้งหมด</option>
+              <option value="รอดำเนินการ">รอดำเนินการ</option>
+              <option value="กำลังซ่อม">กำลังซ่อม</option>
+              <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="ticket-list" class="ticket-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
